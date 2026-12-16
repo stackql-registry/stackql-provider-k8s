@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage k8s resources using SQL
+description: "Query, deploy and manage the certificate_signing_requests_status resource in the k8s certificates service using SQL"
 custom_edit_url: null
 image: /img/stackql-k8s-provider-featured-image.png
 ---

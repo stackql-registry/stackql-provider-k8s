@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@stackql/pgwire-lite": "^1.0.2",
-    "@stackql/provider-utils": "^0.7.12"
+    "@stackql/provider-utils": "^0.8.0"
   },
   "keywords": [
     "stackql",
