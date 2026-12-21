@@ -232,7 +232,7 @@ npm run generate-provider -- \
   --input-dir provider-dev/source \
   --output-dir provider-dev/openapi/src/k8s \
   --config-path provider-dev/config/all_services.csv \
-  --servers '[{"url": "{protocol}://{cluster_addr}", "variables": {"protocol": {"default": "https", "enum": ["https", "http"], "x-stackQL-envVar": "KUBE_PROTOCOL"}, "cluster_addr": {"default": "localhost", "x-stackQL-envVar": "KUBE_HOST"}}}]' \
+  --servers '[{"url": "{protocol}://{cluster_addr}", "variables": {"protocol": {"default": "https", "enum": ["https", "http"], "x-stackQL-envVar": "KUBE_PROTOCOL", "x-stackQL-envVarSelector": {"default": "https", "values": {"https": "https"}}}, "cluster_addr": {"default": "localhost", "x-stackQL-envVar": "KUBE_HOST"}}}]' \
   --provider-config '{"auth": {"type": "null_auth"}, "snake_case_aliases": true}' \
   --service-config '{"pagination": {"requestToken": {"key": "continue", "location": "query"}, "responseToken": {"key": "$.metadata.continue", "location": "body"}}, "queryParamPushdown": {"top": {"paramName": "limit"}}}' \
   --naive-req-body-translate \
