@@ -32,7 +32,11 @@ SERVICES_DIR := provider-dev/openapi/src/$(PROVIDER)
 # defaulted from KUBE_HOST/KUBE_PROTOCOL via x-stackQL-envVar (explicit
 # WHERE values win). The protocol enum is required - the any-sdk query
 # router builds route matchers from the default plus enum values.
-SERVERS := [{"url": "{protocol}://{cluster_addr}", "variables": {"protocol": {"default": "https", "enum": ["https", "http"], "x-stackQL-envVar": "KUBE_PROTOCOL"}, "cluster_addr": {"default": "localhost", "x-stackQL-envVar": "KUBE_HOST"}}}]
+# stackql v1 (omnisdk) applies no OpenAPI default to a variable that declares
+# an environment source: protocol falls back to https through the default key
+# of its x-stackQL-envVarSelector. cluster_addr has no fallback on purpose -
+# without KUBE_HOST or WHERE cluster_addr it is reported as required.
+SERVERS := [{"url": "{protocol}://{cluster_addr}", "variables": {"protocol": {"default": "https", "enum": ["https", "http"], "x-stackQL-envVar": "KUBE_PROTOCOL", "x-stackQL-envVarSelector": {"default": "https", "values": {"https": "https"}}}, "cluster_addr": {"default": "localhost", "x-stackQL-envVar": "KUBE_HOST"}}}]
 # null_auth supports the kubectl proxy vector with zero configuration;
 # snake_case_aliases presents SELECT/DESCRIBE columns as snake_case aliases
 # of the camelCase wire properties (aws/azure/clickhouse precedent).
@@ -123,6 +127,9 @@ test-offline: ## quick offline validation against the local file registry (SHOW 
 	"$$STACKQL_BIN" --registry="$$REG" exec "SHOW RESOURCES IN $(PROVIDER).apps" | grep -q deployments; \
 	"$$STACKQL_BIN" --registry="$$REG" exec "SHOW METHODS IN $(PROVIDER).core.pods" | grep -q get; \
 	"$$STACKQL_BIN" --registry="$$REG" exec "DESCRIBE EXTENDED $(PROVIDER).apps.deployments" | grep -q metadata; \
+	env -u KUBE_PROTOCOL KUBE_HOST=localhost:8001 "$$STACKQL_BIN" --registry="$$REG" exec --output csv "SHOW METHODS IN $(PROVIDER).core.namespaces" > /tmp/k8s-offline-methods.csv; \
+	grep -q list /tmp/k8s-offline-methods.csv; \
+	if grep -q protocol /tmp/k8s-offline-methods.csv; then echo "protocol is required with KUBE_PROTOCOL unset (selector fallback https missing)"; exit 1; fi; \
 	echo "offline validation passed"
 
 test-integration: ## row-level integration tests against the mock kube-apiserver (no cluster required)

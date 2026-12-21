@@ -24,6 +24,10 @@ import { fileURLToPath } from 'node:url';
 const docsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 
 const TD_LINE = /^(\s*<td>)(.*)(<\/td>\s*)$/;
+// docgen prints server variable extensions in the parameter table; the
+// one-entry x-stackQL-envVarSelector that carries the https fallback for
+// protocol (raw or brace-escaped JSON) is dropped from that text
+const PROTOCOL_SELECTOR_TEXT = /, x-stackQL-envVarSelector: (?:\{|&#123;)[^)]*?(?:\}|&#125;)(?:\}|&#125;)(?=\))/;
 const LINK_TOKEN = '<a href="#[^"]*">(?:<CopyableCode\\b[^<>]*\\/>|<code>[^<>]*<\\/code>)<\\/a>';
 const LINK_TOKEN_CELL = new RegExp(`^${LINK_TOKEN}(?:,\\s*${LINK_TOKEN})*$`);
 const BACKTICKED = /`<([A-Za-z][A-Za-z0-9_.:-]*)>`/g;
@@ -73,6 +77,10 @@ function sanitize(text) {
   let inTabItemProse = false;
   let inCodeBlock = false;
   for (let i = 0; i < lines.length; i++) {
+    if (PROTOCOL_SELECTOR_TEXT.test(lines[i])) {
+      lines[i] = lines[i].replace(PROTOCOL_SELECTOR_TEXT, '');
+      changed = true;
+    }
     const line = lines[i];
     const trimmed = line.trim();
     if (trimmed.startsWith('```')) {
